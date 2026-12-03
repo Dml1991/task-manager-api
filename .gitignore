@@ -9,3 +9,9 @@ venv/
 
 # Environment variables
 .env
+
+# SQLite database
+tasks.db
+
+# Local Python exercises
+/main.py

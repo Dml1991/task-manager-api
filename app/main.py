@@ -1,39 +1,53 @@
-from dataclasses import dataclass
+from app.database import get_connection
 
-@dataclass
-class Task:
-    id: int
-    title: str
-    description: str
-    priority: str
-    completed: bool = False
+def convert_task(task):
+    if task is None:
+        return None
 
-tasks: list[Task] = []
-next_task_id = 1
+    task_dict = dict(task)
+    task_dict["completed"] = bool(task_dict["completed"])
+
+    return task_dict
 
 def create_task(title, description, priority):
-    global next_task_id
+    with get_connection() as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO tasks (title, description, priority)
+            VALUES (?, ?, ?)
+            """,
+            (title, description, priority)
+        )
 
-    task = Task(
-        id=next_task_id,
-        title=title,
-        description=description,
-        priority=priority
-    )
+        task_id = cursor.lastrowid
 
-    tasks.append(task)
-    next_task_id += 1
+        task = connection.execute(
+            "SELECT * FROM tasks WHERE id = ?",
+            (task_id,)
+        ).fetchone()
 
-    return task
+        return convert_task(task)
+
 
 def get_tasks():
-    return tasks
+    with get_connection() as connection:
+        tasks = connection.execute(
+            "SELECT * FROM tasks"
+        ).fetchall()
+
+        result = [convert_task(task) for task in tasks]
+
+        return result
 
 def get_task_by_id(task_id):
-    for task in tasks:
-        if task.id == task_id:
-            return task
-    return None
+    with get_connection() as connection:
+        task = connection.execute(
+            "SELECT * FROM tasks WHERE id = ?",
+            (task_id,)
+        ).fetchone()
+
+        return convert_task(task)
+
 
 def complete_task(task_id):
     task = get_task_by_id(task_id)
@@ -41,8 +55,14 @@ def complete_task(task_id):
     if task is None:
         return None
 
-    task.completed = True
-    return task
+    with get_connection() as connection:
+        connection.execute(
+            "UPDATE tasks SET completed = 1 WHERE id = ?",
+            (task_id,)
+        )
+
+    return get_task_by_id(task_id)
+
 
 def delete_task(task_id):
     task = get_task_by_id(task_id)
@@ -50,8 +70,14 @@ def delete_task(task_id):
     if task is None:
         return None
 
-    tasks.remove(task)
+    with get_connection() as connection:
+        connection.execute(
+            "DELETE FROM tasks WHERE id = ?",
+            (task_id,)
+        )
+
     return task
+
 
 def update_task(task_id, title=None, description=None, priority=None):
     task = get_task_by_id(task_id)
@@ -59,32 +85,27 @@ def update_task(task_id, title=None, description=None, priority=None):
     if task is None:
         return None
 
+    updates = []
+    values = []
+
     if title is not None:
-        task.title = title
+        updates.append("title = ?")
+        values.append(title)
 
     if description is not None:
-        task.description = description
+        updates.append("description = ?")
+        values.append(description)
 
     if priority is not None:
-        task.priority = priority
+        updates.append("priority = ?")
+        values.append(priority)
 
-    return task
+    if updates:
+        values.append(task_id)
 
+        query = f"UPDATE tasks SET {', '.join(updates)} WHERE id = ?"
 
-if __name__ == "__main__":
-    create_task("Learn Python", "Study functions", "High")
-    create_task("Learn Git", "Practice commits", "Medium")
+        with get_connection() as connection:
+            connection.execute(query, values)
 
-    print(get_tasks())
-    print(get_task_by_id(2))
-    print(get_task_by_id(5))
-
-    print(complete_task(2))
-    print(get_task_by_id(2))
-
-    print(delete_task(1))
-    print(get_tasks())
-    print(delete_task(10))
-
-    print(update_task(2, title="Learn Advanced Python"))
-    print(get_task_by_id(2))
+    return get_task_by_id(task_id)
