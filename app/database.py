@@ -9,8 +9,11 @@ DATABASE_PATH = Path(__file__).resolve().parent.parent / "tasks.db"
 
 
 @contextmanager
-def get_connection():
-    connection = sqlite3.connect(DATABASE_PATH)
+def get_connection(database_path=None):
+    if database_path is None:
+        database_path = DATABASE_PATH
+
+    connection = sqlite3.connect(database_path)
     connection.row_factory = sqlite3.Row
 
     try:
@@ -23,8 +26,8 @@ def get_connection():
         connection.close()
 
 
-def create_table():
-    with get_connection() as connection:
+def create_table(database_path=None):
+    with get_connection(database_path) as connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS tasks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
