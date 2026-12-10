@@ -7,7 +7,6 @@ from pydantic import BaseModel
 from app.main import get_tasks, create_task, complete_task, delete_task, update_task
 from app.database import create_table
 
-
 app = FastAPI()
 
 create_table()
@@ -38,9 +37,7 @@ def read_tasks():
 @app.post("/tasks")
 def create_new_task(task: TaskCreate):
     return create_task(
-        title=task.title,
-        description=task.description,
-        priority=task.priority,
+        title=task.title, description=task.description, priority=task.priority
     )
 
 

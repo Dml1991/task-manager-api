@@ -22,6 +22,7 @@ let currentTasks = [];
 
 // Reset the form and editing state
 function resetForm() {
+
     // Clear the form fields
     taskForm.reset();
 
@@ -34,35 +35,43 @@ function resetForm() {
 
     // Hide the cancel button
     cancelButton.hidden = true;
+
 }
 
-// API URL
+
+// Listen for form submission
 const API_URL = "http://127.0.0.1:8000/tasks";
 
-// Load tasks from the API
 function loadTasks() {
+
     fetch(API_URL)
-        .then((response) => {
+        .then(response => {
+
             // Check if the HTTP response is successful
             if (!response.ok) {
                 throw new Error(`HTTP error! Status: ${response.status}`);
             }
 
             return response.json();
+
         })
-        .then((tasks) => {
+        .then(tasks => {
+
             console.log("Tasks loaded:", tasks);
 
             // Display tasks on the page
             displayTasks(tasks);
+
         })
-        .catch((error) => {
+        .catch(error => {
             console.error("Error loading tasks:", error);
         });
+
 }
 
 // Display tasks on the page
 function displayTasks(tasks) {
+
     // Store the current tasks
     currentTasks = tasks;
 
@@ -70,84 +79,58 @@ function displayTasks(tasks) {
     taskList.innerHTML = "";
 
     // Loop through all tasks
-    tasks.forEach((task) => {
+    tasks.forEach(task => {
+
         // Create a new task card
         const taskCard = document.createElement("article");
-
         if (task.completed) {
             taskCard.classList.add("completed-task");
         }
-
         taskCard.classList.add("task-card");
 
-        // Create task title
-        const titleElement = document.createElement("h3");
-        titleElement.textContent = task.title;
 
-        // Create task description
-        const descriptionElement = document.createElement("p");
-        descriptionElement.textContent = task.description;
+        // Add content to the card
+        taskCard.innerHTML = `
+        <h3>${task.title}</h3>
+        <p>${task.description}</p>
+        <p class="task-priority priority-${task.priority.toLowerCase()}">
+            Priority: ${task.priority}
+        </p>
+        <p>Status: ${task.completed ? "Completed" : "Pending"}</p>
+        <button class="complete-button" data-id="${task.id}">
+            ${task.completed ? "Completed" : "Complete task"}
+        </button>
+        <button class="delete-button" data-id="${task.id}">
+            Delete task
+        </button>
+        <button class="edit-button" data-id="${task.id}">
+            Edit task
+        </button>
+    `;
 
-        // Create task priority
-        const priorityElement = document.createElement("p");
-        priorityElement.classList.add(
-            "task-priority",
-            `priority-${task.priority.toLowerCase()}`
-        );
-        priorityElement.textContent = `Priority: ${task.priority}`;
-
-        // Create task status
-        const statusElement = document.createElement("p");
-        statusElement.textContent = `Status: ${task.completed ? "Completed" : "Pending"}`;
-
-        // Create complete button
-        const completeButton = document.createElement("button");
-        completeButton.classList.add("complete-button");
-        completeButton.dataset.id = task.id;
-        completeButton.textContent = task.completed
-            ? "Completed"
-            : "Complete task";
-
-        // Create delete button
-        const deleteButton = document.createElement("button");
-        deleteButton.classList.add("delete-button");
-        deleteButton.dataset.id = task.id;
-        deleteButton.textContent = "Delete task";
-
-        // Create edit button
-        const editButton = document.createElement("button");
-        editButton.classList.add("edit-button");
-        editButton.dataset.id = task.id;
-        editButton.textContent = "Edit task";
-
-        // Add all elements to the task card
-        taskCard.append(
-            titleElement,
-            descriptionElement,
-            priorityElement,
-            statusElement,
-            completeButton,
-            deleteButton,
-            editButton
-        );
 
         // Add the card to the task list
         taskList.appendChild(taskCard);
+
     });
+
 }
 
 // Listen for clicks on task buttons
-taskList.addEventListener("click", function(event) {
+taskList.addEventListener("click", function (event) {
+
     // CHECK IF THE CLICKED ELEMENT IS AN EDIT BUTTON
     if (event.target.classList.contains("edit-button")) {
+
         // Get the task ID
         const taskId = Number(event.target.dataset.id);
 
         // Find the selected task
-        const task = currentTasks.find((task) => task.id === taskId);
+        const task = currentTasks.find(task => task.id === taskId);
 
         // Check if the task exists
         if (task) {
+
             // Fill the form with task data
             document.getElementById("title").value = task.title;
             document.getElementById("description").value = task.description;
@@ -162,11 +145,14 @@ taskList.addEventListener("click", function(event) {
 
             // Show the cancel button
             cancelButton.hidden = false;
+
         }
+
     }
 
     // CHECK IF THE CLICKED ELEMENT IS A COMPLETE BUTTON
     if (event.target.classList.contains("complete-button")) {
+
         // Get the task ID
         const taskId = event.target.dataset.id;
 
@@ -174,27 +160,33 @@ taskList.addEventListener("click", function(event) {
         fetch(`${API_URL}/${taskId}/complete`, {
             method: "PUT"
         })
-            .then((response) => {
+            .then(response => {
+
                 // Check if the HTTP response is successful
                 if (!response.ok) {
                     throw new Error(`HTTP error! Status: ${response.status}`);
                 }
 
                 return response.json();
+
             })
-            .then((data) => {
+            .then(data => {
+
                 console.log("Task completed:", data);
 
                 // Reload tasks from the API
                 loadTasks();
+
             })
-            .catch((error) => {
+            .catch(error => {
                 console.error("Error completing task:", error);
             });
+
     }
 
     // CHECK IF THE CLICKED ELEMENT IS A DELETE BUTTON
     if (event.target.classList.contains("delete-button")) {
+
         // Get the task ID
         const taskId = event.target.dataset.id;
 
@@ -202,28 +194,35 @@ taskList.addEventListener("click", function(event) {
         fetch(`${API_URL}/${taskId}`, {
             method: "DELETE"
         })
-            .then((response) => {
+            .then(response => {
+
                 // Check if the HTTP response is successful
                 if (!response.ok) {
                     throw new Error(`HTTP error! Status: ${response.status}`);
                 }
 
                 return response.json();
+
             })
-            .then((data) => {
+            .then(data => {
+
                 console.log("Task deleted:", data);
 
                 // Reload tasks from the API
                 loadTasks();
+
             })
-            .catch((error) => {
+            .catch(error => {
                 console.error("Error deleting task:", error);
             });
+
     }
+
 });
 
 // Listen for form submission
-taskForm.addEventListener("submit", function(event) {
+taskForm.addEventListener("submit", function (event) {
+
     event.preventDefault();
 
     // Get form values
@@ -255,15 +254,18 @@ taskForm.addEventListener("submit", function(event) {
         },
         body: JSON.stringify(taskData)
     })
-        .then((response) => {
+        .then(response => {
+
             // Check if the HTTP response is successful
             if (!response.ok) {
                 throw new Error(`HTTP error! Status: ${response.status}`);
             }
 
             return response.json();
+
         })
-        .then((data) => {
+        .then(data => {
+
             console.log("Task saved:", data);
 
             // Reset the form
@@ -271,16 +273,19 @@ taskForm.addEventListener("submit", function(event) {
 
             // Reload tasks from the API
             loadTasks();
+
         })
-        .catch((error) => {
+        .catch(error => {
             console.error("Error saving task:", error);
         });
 });
 
 // Listen for cancel button click
-cancelButton.addEventListener("click", function() {
+cancelButton.addEventListener("click", function () {
+
     // Reset the form
     resetForm();
+
 });
 
 // Execute the function

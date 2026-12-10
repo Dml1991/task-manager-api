@@ -24,8 +24,7 @@ def create_task(title, description, priority):
         task_id = cursor.lastrowid
 
         task = connection.execute(
-            "SELECT * FROM tasks WHERE id = ?",
-            (task_id,),
+            "SELECT * FROM tasks WHERE id = ?", (task_id,)
         ).fetchone()
 
         return convert_task(task)
@@ -33,9 +32,7 @@ def create_task(title, description, priority):
 
 def get_tasks():
     with get_connection() as connection:
-        tasks = connection.execute(
-            "SELECT * FROM tasks"
-        ).fetchall()
+        tasks = connection.execute("SELECT * FROM tasks").fetchall()
 
         result = [convert_task(task) for task in tasks]
 
@@ -45,8 +42,7 @@ def get_tasks():
 def get_task_by_id(task_id):
     with get_connection() as connection:
         task = connection.execute(
-            "SELECT * FROM tasks WHERE id = ?",
-            (task_id,),
+            "SELECT * FROM tasks WHERE id = ?", (task_id,)
         ).fetchone()
 
         return convert_task(task)
@@ -59,10 +55,7 @@ def complete_task(task_id):
         return None
 
     with get_connection() as connection:
-        connection.execute(
-            "UPDATE tasks SET completed = 1 WHERE id = ?",
-            (task_id,),
-        )
+        connection.execute("UPDATE tasks SET completed = 1 WHERE id = ?", (task_id,))
 
     return get_task_by_id(task_id)
 
@@ -74,10 +67,7 @@ def delete_task(task_id):
         return None
 
     with get_connection() as connection:
-        connection.execute(
-            "DELETE FROM tasks WHERE id = ?",
-            (task_id,),
-        )
+        connection.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
 
     return task
 
