@@ -36,9 +36,10 @@ function resetForm() {
     cancelButton.hidden = true;
 }
 
-// Listen for form submission
+// API URL
 const API_URL = "http://127.0.0.1:8000/tasks";
 
+// Load tasks from the API
 function loadTasks() {
     fetch(API_URL)
         .then((response) => {
@@ -72,29 +73,63 @@ function displayTasks(tasks) {
     tasks.forEach((task) => {
         // Create a new task card
         const taskCard = document.createElement("article");
+
         if (task.completed) {
             taskCard.classList.add("completed-task");
         }
+
         taskCard.classList.add("task-card");
 
-        // Add content to the card
-        taskCard.innerHTML = `
-        <h3>${task.title}</h3>
-        <p>${task.description}</p>
-        <p class="task-priority priority-${task.priority.toLowerCase()}">
-            Priority: ${task.priority}
-        </p>
-        <p>Status: ${task.completed ? "Completed" : "Pending"}</p>
-        <button class="complete-button" data-id="${task.id}">
-            ${task.completed ? "Completed" : "Complete task"}
-        </button>
-        <button class="delete-button" data-id="${task.id}">
-            Delete task
-        </button>
-        <button class="edit-button" data-id="${task.id}">
-            Edit task
-        </button>
-        `;
+        // Create task title
+        const titleElement = document.createElement("h3");
+        titleElement.textContent = task.title;
+
+        // Create task description
+        const descriptionElement = document.createElement("p");
+        descriptionElement.textContent = task.description;
+
+        // Create task priority
+        const priorityElement = document.createElement("p");
+        priorityElement.classList.add(
+            "task-priority",
+            `priority-${task.priority.toLowerCase()}`
+        );
+        priorityElement.textContent = `Priority: ${task.priority}`;
+
+        // Create task status
+        const statusElement = document.createElement("p");
+        statusElement.textContent = `Status: ${task.completed ? "Completed" : "Pending"}`;
+
+        // Create complete button
+        const completeButton = document.createElement("button");
+        completeButton.classList.add("complete-button");
+        completeButton.dataset.id = task.id;
+        completeButton.textContent = task.completed
+            ? "Completed"
+            : "Complete task";
+
+        // Create delete button
+        const deleteButton = document.createElement("button");
+        deleteButton.classList.add("delete-button");
+        deleteButton.dataset.id = task.id;
+        deleteButton.textContent = "Delete task";
+
+        // Create edit button
+        const editButton = document.createElement("button");
+        editButton.classList.add("edit-button");
+        editButton.dataset.id = task.id;
+        editButton.textContent = "Edit task";
+
+        // Add all elements to the task card
+        taskCard.append(
+            titleElement,
+            descriptionElement,
+            priorityElement,
+            statusElement,
+            completeButton,
+            deleteButton,
+            editButton
+        );
 
         // Add the card to the task list
         taskList.appendChild(taskCard);
