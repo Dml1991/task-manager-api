@@ -1,5 +1,6 @@
 from app.database import get_connection
 
+
 def convert_task(task):
     if task is None:
         return None
@@ -9,6 +10,7 @@ def convert_task(task):
 
     return task_dict
 
+
 def create_task(title, description, priority):
     with get_connection() as connection:
         cursor = connection.execute(
@@ -16,14 +18,14 @@ def create_task(title, description, priority):
             INSERT INTO tasks (title, description, priority)
             VALUES (?, ?, ?)
             """,
-            (title, description, priority)
+            (title, description, priority),
         )
 
         task_id = cursor.lastrowid
 
         task = connection.execute(
             "SELECT * FROM tasks WHERE id = ?",
-            (task_id,)
+            (task_id,),
         ).fetchone()
 
         return convert_task(task)
@@ -39,11 +41,12 @@ def get_tasks():
 
         return result
 
+
 def get_task_by_id(task_id):
     with get_connection() as connection:
         task = connection.execute(
             "SELECT * FROM tasks WHERE id = ?",
-            (task_id,)
+            (task_id,),
         ).fetchone()
 
         return convert_task(task)
@@ -58,7 +61,7 @@ def complete_task(task_id):
     with get_connection() as connection:
         connection.execute(
             "UPDATE tasks SET completed = 1 WHERE id = ?",
-            (task_id,)
+            (task_id,),
         )
 
     return get_task_by_id(task_id)
@@ -73,7 +76,7 @@ def delete_task(task_id):
     with get_connection() as connection:
         connection.execute(
             "DELETE FROM tasks WHERE id = ?",
-            (task_id,)
+            (task_id,),
         )
 
     return task

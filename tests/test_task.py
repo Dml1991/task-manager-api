@@ -2,7 +2,15 @@ import pytest
 import app.database as database
 
 from app.database import create_table
-from app.main import create_task, get_tasks, get_task_by_id, complete_task, delete_task, update_task
+from app.main import (
+    complete_task,
+    create_task,
+    delete_task,
+    get_task_by_id,
+    get_tasks,
+    update_task,
+)
+
 
 @pytest.fixture
 def test_database(tmp_path, monkeypatch):
@@ -13,6 +21,7 @@ def test_database(tmp_path, monkeypatch):
     create_table(database_path)
 
     return database_path
+
 
 def test_database_has_tasks_table(test_database):
     with database.get_connection() as connection:
@@ -30,7 +39,7 @@ def test_create_task(test_database):
     task = create_task(
         "Learn Pytest",
         "Create my first automated test",
-        "High"
+        "High",
     )
 
     assert task["id"] == 1
@@ -53,7 +62,7 @@ def test_get_task_by_id(test_database):
     created_task = create_task(
         "Learn FastAPI",
         "Build an API with Python",
-        "High"
+        "High",
     )
 
     task = get_task_by_id(created_task["id"])
@@ -66,7 +75,7 @@ def test_complete_task(test_database):
     created_task = create_task(
         "Learn Pytest",
         "Practice automated testing",
-        "High"
+        "High",
     )
 
     task = complete_task(created_task["id"])
@@ -78,7 +87,7 @@ def test_update_task(test_database):
     created_task = create_task(
         "Learn Python",
         "Study Python basics",
-        "High"
+        "High",
     )
 
     updated_task = update_task(

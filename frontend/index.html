@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Task Manager</h1>
+        <p>Organize your tasks and stay in control.</p>
+    </header>
+    <main>
+        <section id="task-form-section">
+            <h2 id="form-title">New Task</h2>
+            <form id="task-form">
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Task title"
+                    required
+                >
+                <textarea
+                    id="description"
+                    placeholder="Task description"
+                    required
+                ></textarea>
+                <select id="priority" required>
+                    <option value="">Select a priority</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+                <button type="submit" id="submit-button">Create Task</button>
+                <button type="button" id="cancel-button" hidden>
+                    Cancel Edit
+                </button>
+            </form>
+        </section>
+        <section id="task-list-section">
+            <h2>My Tasks</h2>
+            <div id="task-list">
+                <!-- Tasks will appear here -->
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
