@@ -15,3 +15,6 @@ tasks.db
 
 # Local Python exercises
 /main.py
+
+# Docker persistent data
+docker-data/

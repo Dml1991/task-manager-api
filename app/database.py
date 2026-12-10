@@ -1,11 +1,16 @@
 
 import sqlite3
+import os
 from pathlib import Path
 from contextlib import contextmanager
 
 
-# Ruta donde guardaremos la base de datos
-DATABASE_PATH = Path(__file__).resolve().parent.parent / "tasks.db"
+DATABASE_PATH = Path(
+    os.getenv(
+        "DATABASE_PATH",
+        str(Path(__file__).resolve().parent.parent / "tasks.db")
+    )
+)
 
 
 @contextmanager
